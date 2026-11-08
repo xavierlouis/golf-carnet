@@ -12,6 +12,7 @@ Installed on iPhone via Safari → Partager → « Sur l'écran d'accueil ».
 ## Data
 - Stored in `localStorage` under key `golf-carnet-v1` as an array of sessions:
   `{id, date:"YYYY-MM-DD", type:"practice|putting|approche|bunker|parcours|physique", mode:"cours|solo", minutes, place, feel:1-5|null, note, balls|null, score|null, club:string|null, maxDist:number|null, updatedAt}`
+  - `types` (array, 1+ of the type ids) holds every training type of the session; `type` = `types[0]` is kept for older readers. Sessions saved before multi-select have only `type` — always read through `typesOf(s)`. The « Répartition » chart splits a session's minutes equally across its types.
   - `club` + `maxDist` (metres, max distance reached) are only set on `practice` (range) sessions; older sessions simply lack them.
 - **Never rename the key or change the shape without a migration** — it is the user's only copy.
 - Backup: header button « Sauvegarde » → export JSON (iOS share sheet) / import (merge by id, newest `updatedAt` wins).

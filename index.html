@@ -203,7 +203,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <label class="f"><span class="lbl">Lieu</span><input type="text" id="fPlace" placeholder="Jamor" list="places"></label>
   </div>
   <datalist id="places"></datalist>
-  <div class="f"><span class="lbl">Type</span><div class="chips" id="fType" role="group" aria-label="Type"></div></div>
+  <div class="f"><span class="lbl">Type <span style="text-transform:none;letter-spacing:0;font-weight:400">· plusieurs choix possibles</span></span><div class="chips" id="fType" role="group" aria-label="Types d'entraînement"></div></div>
   <div class="f"><span class="lbl">Format</span><div class="chips" id="fMode" role="group" aria-label="Format"></div></div>
   <div class="f"><span class="lbl">Durée (min)</span><div class="dur" id="fDur"><input type="number" id="fMin" min="5" max="600" step="5" inputmode="numeric" aria-label="Durée en minutes"></div></div>
   <div class="f" id="distWrap"><span class="lbl">Distance max atteinte</span>
@@ -227,15 +227,16 @@ const TYPES=[{id:"practice",label:"Practice"},{id:"putting",label:"Putting"},{id
 const MODES=[{id:"cours",label:"Cours"},{id:"solo",label:"Solo"}];
 const DURS=[30,45,60,90,120];
 const $=id=>document.getElementById(id);
+const typesOf=s=>Array.isArray(s.types)&&s.types.length?s.types:[s.type];
 const typeLabel=id=>(TYPES.find(t=>t.id===id)||{label:id}).label;
-const fmtH=m=>{const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h}h${String(r).padStart(2,"0")}`:`${h}h`):`${r} min`};
+const fmtH=m=>{m=Math.round(m);const h=Math.floor(m/60),r=Math.round(m%60);return h?(r?`${h}h${String(r).padStart(2,"0")}`:`${h}h`):`${r} min`};
 const todayISO=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
 const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 
 let sessions=[],editing=null,confirmId=null;
-let state={type:"practice",mode:"solo",feel:0};
+let state={types:["practice"],mode:"solo",feel:0};
 
 /* ---------- sheet ---------- */
 function openSheet(){$("scrim").hidden=false;$("sheet").hidden=false;$("msg").hidden=true}
@@ -244,6 +245,14 @@ $("openSheet").onclick=()=>{resetForm();openSheet()};
 $("closeSheet").onclick=closeSheet;$("scrim").onclick=closeSheet;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
 
+function typeChips(){
+  const el=$("fType");el.innerHTML="";
+  TYPES.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip";
+    const on=state.types.includes(it.id);b.textContent=it.label;b.setAttribute("aria-pressed",String(on));
+    b.onclick=()=>{if(on){if(state.types.length===1)return;state.types=state.types.filter(t=>t!==it.id)}
+      else state.types=TYPES.map(t=>t.id).filter(id=>id===it.id||state.types.includes(id));
+      typeChips();toggleExtra()};el.appendChild(b)});
+}
 function chipGroup(el,items,key){
   el.innerHTML="";
   items.forEach(it=>{const b=document.createElement("button");b.type="button";b.className="chip"+(it.id==="cours"?" c":"");
@@ -264,24 +273,25 @@ const CLUBS=[["Bois",["Driver","Bois 3","Bois 5","Hybride"]],["Fers",["Fer 3","F
 $("fClub").innerHTML='<option value="">Club…</option>'+CLUBS.map(([g,cs])=>`<optgroup label="${g}">${cs.map(c=>`<option>${c}</option>`).join("")}</optgroup>`).join("");
 const lastClub=()=>{const s=sortSess().find(x=>x.club);return s?s.club:""};
 function toggleExtra(){
-  $("distWrap").hidden=state.type!=="practice";
-  $("scoreWrap").hidden=state.type!=="parcours";
-  $("ballsWrap").hidden=!["practice","bunker","approche"].includes(state.type);
+  const has=t=>state.types.includes(t);
+  $("distWrap").hidden=!has("practice");
+  $("scoreWrap").hidden=!has("parcours");
+  $("ballsWrap").hidden=!["practice","bunker","approche"].some(has);
   $("extraRow").hidden=$("scoreWrap").hidden&&$("ballsWrap").hidden;
 }
 $("fMin").addEventListener("input",durChips);
-function paintForm(){chipGroup($("fType"),TYPES,"type");chipGroup($("fMode"),MODES,"mode");durChips();feel();toggleExtra()}
+function paintForm(){typeChips();chipGroup($("fMode"),MODES,"mode");durChips();feel();toggleExtra()}
 const sortSess=()=>sessions.slice().sort((a,b)=>b.date.localeCompare(a.date)||(b.updatedAt||0)-(a.updatedAt||0));
 const lastPlace=()=>sessions.length?(sortSess()[0].place||""):"";
 function resetForm(){
-  editing=null;state={type:state.type,mode:state.mode,feel:0};
+  editing=null;state={types:state.types.slice(),mode:state.mode,feel:0};
   $("fDate").value=todayISO();$("fMin").value=60;$("fNote").value="";$("fBalls").value="";$("fScore").value="";
   $("fClub").value=lastClub();$("fDist").value="";
   $("fPlace").value=lastPlace()||"Jamor";
   $("formTitle").textContent="Nouvelle séance";$("save").textContent="Enregistrer la séance";paintForm();
 }
 function startEdit(s){
-  editing=s.id;state={type:s.type,mode:s.mode,feel:s.feel||0};
+  editing=s.id;state={types:typesOf(s).slice(),mode:s.mode,feel:s.feel||0};
   $("fDate").value=s.date;$("fPlace").value=s.place||"";$("fMin").value=s.minutes;$("fNote").value=s.note||"";
   $("fBalls").value=s.balls??"";$("fScore").value=s.score??"";
   $("fClub").value=s.club||"";$("fDist").value=s.maxDist??"";
@@ -291,12 +301,12 @@ $("sheet").addEventListener("submit",async e=>{
   e.preventDefault();
   const minutes=+$("fMin").value;
   if(!$("fDate").value||!minutes){showMsg("Indique une date et une durée.");return}
-  const isRange=state.type==="practice",dist=isRange&&$("fDist").value?+$("fDist").value:null,club=isRange?$("fClub").value||null:null;
+  const isRange=state.types.includes("practice"),dist=isRange&&$("fDist").value?+$("fDist").value:null,club=isRange?$("fClub").value||null:null;
   if(dist&&!club){showMsg("Choisis le club utilisé pour la distance max.");return}
-  const body={date:$("fDate").value,type:state.type,mode:state.mode,minutes,place:$("fPlace").value.trim(),
+  const body={date:$("fDate").value,type:state.types[0],types:state.types.slice(),mode:state.mode,minutes,place:$("fPlace").value.trim(),
     feel:state.feel||null,note:$("fNote").value.trim(),
     balls:$("fBalls").value&&!$("ballsWrap").hidden?+$("fBalls").value:null,
-    score:$("fScore").value&&state.type==="parcours"?+$("fScore").value:null,
+    score:$("fScore").value&&state.types.includes("parcours")?+$("fScore").value:null,
     club:dist?club:null,maxDist:dist,updatedAt:Date.now()};
   $("save").disabled=true;
   try{const id=editing||("s"+Date.now().toString(36)+Math.random().toString(36).slice(2,6));await store.put(id,body);closeSheet()}
@@ -393,7 +403,7 @@ function weeks(all){
   $("weeks").innerHTML=g;
 }
 function bytype(all){
-  const by={};all.forEach(x=>{(by[x.type]||(by[x.type]={c:0,o:0}))[x.mode==="cours"?"c":"o"]+=x.minutes});
+  const by={};all.forEach(x=>{const ts=typesOf(x),m=x.minutes/ts.length;ts.forEach(t=>{(by[t]||(by[t]={c:0,o:0}))[x.mode==="cours"?"c":"o"]+=m})});
   const rows=Object.entries(by).sort((a,b)=>(b[1].c+b[1].o)-(a[1].c+a[1].o));
   if(!rows.length){$("bytype").innerHTML=`<div class="sub" style="padding:4px 2px 8px">Apparaît dès ta première séance.</div>`;return}
   const max=Math.max(...rows.map(([,v])=>v.c+v.o));
@@ -412,7 +422,7 @@ function list(all){
         const btns=confirmId===s.id?`<button class="ib danger" data-del="${s.id}">Supprimer</button><button class="ib" data-keep>Garder</button>`
           :`<button class="ib" data-edit="${s.id}">Modifier</button><button class="ib" data-ask="${s.id}" aria-label="Supprimer">✕</button>`;
         return `<div class="item"><div class="day num">${d.getDate()}<small>${d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")}</small></div>
-          <div class="it-main"><div class="it-top"><span class="tag">${esc(typeLabel(s.type))}</span><span class="pill ${s.mode}">${s.mode==="cours"?"Cours":"Solo"}</span></div>
+          <div class="it-main"><div class="it-top"><span class="tag">${esc(typesOf(s).map(typeLabel).join(" + "))}</span><span class="pill ${s.mode}">${s.mode==="cours"?"Cours":"Solo"}</span></div>
           ${extra?`<div class="note">${esc(extra)}</div>`:""}${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>
           <div class="it-side"><span class="min num">${fmtH(s.minutes)}</span><div class="it-btns">${btns}</div></div></div>`}).join("")+`</div>`}).join("");
 }
