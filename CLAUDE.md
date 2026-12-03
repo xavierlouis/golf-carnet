@@ -15,6 +15,7 @@ Installed on iPhone via Safari → Partager → « Sur l'écran d'accueil ».
   - `types` (array, 1+ of the type ids) holds every training type of the session; `type` = `types[0]` is kept for older readers. Sessions saved before multi-select have only `type` — always read through `typesOf(s)`. The « Répartition » chart splits a session's minutes equally across its types.
   - `club` + `maxDist` (metres, max distance reached) are only set on `practice` (range) sessions; older sessions simply lack them.
 - **Never rename the key or change the shape without a migration** — it is the user's only copy.
+- Backup reminder: separate keys `golf-carnet-last-export` (ms timestamp of last successful export) and `golf-carnet-backup-snooze` (« Plus tard » = 3 days). A banner shows when there are sessions and no export for 14+ days.
 - Backup: header button « Sauvegarde » → export JSON (iOS share sheet) / import (merge by id, newest `updatedAt` wins).
 - All storage goes through the `store` object (`sub/put/del/all/replace`). A remote backend (e.g. Supabase) can replace it later behind the same API.
 

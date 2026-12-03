@@ -172,6 +172,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 .menu p{margin:0;font-size:13px;color:var(--ink-soft)}
 .menu .acts{display:flex;gap:8px;flex-wrap:wrap}
 .menu .ib{padding:9px 14px;font-size:13px}
+.nudge{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-left:0}
+.nudge .t{font-size:14px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.nudge .t b{font-weight:600}
+.nudge .t span{font-size:12px;color:var(--ink-soft)}
+.nudge .acts{display:flex;gap:6px}
+.nudge .ib{padding:8px 14px;font-size:13px}
+.nudge .ib.go{background:var(--ink);color:var(--bg)}
 @media (max-width:400px){.big{font-size:54px}.two{grid-template-columns:1fr}.bt{grid-template-columns:86px minmax(0,1fr) 56px}h1{font-size:36px}}
 @media (prefers-reduced-motion:reduce){.sheet{transition:none}}
 </style>
@@ -185,6 +192,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
     <div><div class="lbl" id="today"></div><h1>Carnet de golf</h1></div>
     <button class="status" id="status" type="button" aria-expanded="false" aria-controls="menu">Sauvegarde</button>
   </header>
+
+  <div class="glass nudge" id="nudge" hidden role="status">
+    <div class="t"><b id="nudgeTxt">Sauvegarde à faire</b><span>Tes séances ne sont stockées que sur ce téléphone.</span></div>
+    <div class="acts"><button class="ib go" id="nudgeGo" type="button">Exporter</button><button class="ib" id="nudgeLater" type="button">Plus tard</button></div>
+  </div>
 
   <div class="glass menu" id="menu" hidden>
     <p id="backupInfo">Tes séances sont enregistrées sur ce téléphone. Exporte une copie de temps en temps.</p>
@@ -377,10 +389,26 @@ const store=(()=>{
   };
 })();
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch{}
-store.sub(list=>{sessions=list;render()});
+store.sub(list=>{sessions=list;render();backupCheck()});
 resetForm();
 
 /* ---------- backup menu ---------- */
+/* Backup bookkeeping lives in its own keys, never inside golf-carnet-v1. */
+function lsGet(k){try{return +localStorage.getItem(k)||0}catch{return 0}}
+function lsSet(k,v){try{localStorage.setItem(k,String(v))}catch{}}
+function backupCheck(){
+  const DAY=864e5,now=Date.now(),last=lsGet("golf-carnet-last-export"),snooze=lsGet("golf-carnet-backup-snooze");
+  const days=last?Math.floor((now-last)/DAY):null;
+  $("backupInfo").textContent=last
+    ?`Dernier export le ${new Date(last).toLocaleDateString("fr-FR",{day:"numeric",month:"long"})}${days?` (il y a ${days} jour${days>1?"s":""})`:" (aujourd'hui)"}. Tes séances ne sont stockées que sur ce téléphone.`
+    :"Aucun export depuis ce téléphone. Tes séances ne sont stockées que sur ce téléphone.";
+  const due=sessions.length>0&&(!last||now-last>14*DAY)&&now>snooze;
+  $("nudge").hidden=!due;
+  if(due)$("nudgeTxt").textContent=last?`Dernière sauvegarde il y a ${days} jours`:"Pas encore de sauvegarde";
+}
+function exported(){lsSet("golf-carnet-last-export",Date.now());backupCheck()}
+$("nudgeLater").onclick=()=>{lsSet("golf-carnet-backup-snooze",Date.now()+3*864e5);backupCheck()};
+$("nudgeGo").onclick=()=>$("exportBtn").click();
 $("status").onclick=()=>{const m=$("menu");m.hidden=!m.hidden;$("status").setAttribute("aria-expanded",String(!m.hidden));$("menuMsg").hidden=true};
 function menuMsg(t,ok){const e=$("menuMsg");e.textContent=t;e.style.color=ok?"var(--ink)":"var(--danger)";e.hidden=false}
 $("exportBtn").onclick=async()=>{
@@ -388,10 +416,10 @@ $("exportBtn").onclick=async()=>{
   const name=`carnet-golf-${todayISO()}.json`;
   const file=new File([data],name,{type:"application/json"});
   try{
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});menuMsg("Export prêt.",true);return}
+    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});exported();menuMsg("Export prêt.",true);return}
   }catch(e){if(e&&e.name==="AbortError")return}
   const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
-  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);menuMsg("Fichier exporté.",true);
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);exported();menuMsg("Fichier exporté.",true);
 };
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=async e=>{
