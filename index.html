@@ -85,8 +85,13 @@ svg text{font-family:var(--mono);font-size:10px;fill:var(--ink-soft)}
 .bar{height:100%;display:flex;border-radius:6px;overflow:hidden}
 .bt .v{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-soft)}
 
-.month{display:flex;justify-content:space-between;padding:14px 6px 6px;color:var(--on-bg);font-family:var(--serif);font-size:22px;text-shadow:0 1px 10px rgba(0,0,0,.25)}
-.month span:last-child{font-family:var(--mono);font-size:12px;align-self:end}
+.month{display:flex;justify-content:space-between;align-items:end;gap:10px;width:100%;border:0;background:none;padding:14px 6px 6px;color:var(--on-bg);font-family:var(--serif);font-size:22px;text-align:left;text-shadow:0 1px 10px rgba(0,0,0,.25)}
+.month .mt{font-family:var(--mono);font-size:12px;white-space:nowrap}
+button.month{cursor:pointer}
+button.month .chev{display:inline-block;margin-left:8px;font-family:var(--sans);font-size:14px;transition:transform .2s;vertical-align:2px}
+button.month[aria-expanded="true"] .chev{transform:rotate(90deg)}
+button.month.closed{margin-top:4px;padding:12px 16px;border-radius:18px;background:var(--glass);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);color:var(--ink);text-shadow:none;font-size:20px;box-shadow:inset 0 1px 0 var(--glass-edge)}
+button.month.closed .mt{color:var(--ink-soft)}
 .list{padding:2px 14px}
 .item{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:12px;padding:12px 0;align-items:start}
 .item+.item{border-top:1px solid var(--hair)}
@@ -185,6 +190,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
 
   <div class="glass panel">
+    <div class="phead"><h2>Balles tapées</h2><span class="lbl" id="ballsWeekSub"></span></div>
+    <svg id="ballsWeeks" viewBox="0 0 600 190" width="100%" role="img" aria-label="Balles tapées par semaine, 12 dernières semaines"></svg>
+  </div>
+
+  <div class="glass panel">
     <div class="phead"><h2>Répartition</h2><span class="lbl">heures par type</span></div>
     <div id="bytype"></div>
   </div>
@@ -237,6 +247,8 @@ $("today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day
 
 let sessions=[],editing=null,confirmId=null;
 let state={types:["practice"],mode:"solo",feel:0};
+const curMonth=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
+const openMonths=new Set();
 
 /* ---------- sheet ---------- */
 function openSheet(){$("scrim").hidden=false;$("sheet").hidden=false;$("msg").hidden=true}
@@ -385,7 +397,7 @@ function render(){
   $("tFeelSub").textContent=f.length?`Ressenti moyen · ${avg.toFixed(1)}/5 sur ${f.length} séance${f.length>1?"s":""}`:"Ressenti moyen · note tes séances";
   $("tFeel").innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(avg)?"on":""}"></i>`).join("");
   $("places").innerHTML=[...new Set(all.map(s=>s.place).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
-  weeks(all);bytype(all);list(all);
+  weeks(all);ballsWeeks(all);bytype(all);list(all);
 }
 function weekStart(d){const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);x.setHours(0,0,0,0);return x}
 function weeks(all){
@@ -402,6 +414,21 @@ function weeks(all){
     if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${lab}</text>`}});
   $("weeks").innerHTML=g;
 }
+function ballsWeeks(all){
+  const N=12,W=600,H=190,L=40,R=6,T=18,B=26,start=weekStart(new Date()),bins=[];
+  for(let i=N-1;i>=0;i--){const s=new Date(start);s.setDate(s.getDate()-7*i);bins.push({s,n:0})}
+  all.forEach(x=>{if(!x.balls)return;const ws=weekStart(parseD(x.date)).getTime(),b=bins.find(b=>b.s.getTime()===ws);if(b)b.n+=+x.balls});
+  const max=Math.max(100,...bins.map(b=>b.n)),raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(k=>k*mag).find(v=>v>=raw),top=Math.ceil(max/step)*step;
+  const y=v=>T+(H-T-B)*(1-v/top),bw=(W-L-R)/N,nf=new Intl.NumberFormat("fr-FR");let g="";
+  for(let v=0;v<=top;v+=step){const yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/><text x="${L-6}" y="${yy+3}" text-anchor="end">${nf.format(v)}</text>`}
+  bins.forEach((b,i)=>{const x=L+i*bw+bw*.16,w=bw*.68;
+    if(b.n){g+=`<rect x="${x}" y="${y(b.n)}" width="${w}" height="${y(0)-y(b.n)}" rx="7" fill="var(--flag)"/><text x="${x+w/2}" y="${y(b.n)-5}" text-anchor="middle">${nf.format(b.n)}</text>`}
+    else g+=`<rect x="${x}" y="${y(0)-3}" width="${w}" height="3" rx="1.5" fill="var(--hair)"/>`;
+    if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${lab}</text>`}});
+  $("ballsWeeks").innerHTML=g;
+  const tot=bins.reduce((a,b)=>a+b.n,0),active=bins.filter(b=>b.n).length;
+  $("ballsWeekSub").textContent=active?`par semaine · moy. ${nf.format(Math.round(tot/active))}`:"par semaine";
+}
 function bytype(all){
   const by={};all.forEach(x=>{const ts=typesOf(x),m=x.minutes/ts.length;ts.forEach(t=>{(by[t]||(by[t]={c:0,o:0}))[x.mode==="cours"?"c":"o"]+=m})});
   const rows=Object.entries(by).sort((a,b)=>(b[1].c+b[1].o)-(a[1].c+a[1].o));
@@ -415,19 +442,25 @@ function list(all){
   const groups=[];all.forEach(s=>{const k=s.date.slice(0,7);let g=groups[groups.length-1];if(!g||g.k!==k){g={k,items:[]};groups.push(g)}g.items.push(s)});
   $("list").innerHTML=groups.map(g=>{
     const d0=parseD(g.items[0].date),tot=g.items.reduce((a,x)=>a+x.minutes,0);
-    const name=d0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
-    return `<div class="month"><span>${name[0].toUpperCase()+name.slice(1)}</span><span>${fmtH(tot)}</span></div><div class="glass list">`+
-      g.items.map(s=>{const d=parseD(s.date);
+    const name=d0.toLocaleDateString("fr-FR",{month:"long",year:"numeric"}),title=name[0].toUpperCase()+name.slice(1);
+    const n=g.items.length,meta=`${n} séance${n>1?"s":""} · ${fmtH(tot)}`;
+    if(g.k!==curMonth()){const open=openMonths.has(g.k);
+      const head=`<button type="button" class="month${open?"":" closed"}" data-month="${g.k}" aria-expanded="${open}"><span>${title}<span class="chev" aria-hidden="true">›</span></span><span class="mt">${meta}</span></button>`;
+      if(!open)return head;
+      return head+`<div class="glass list">`+items(g)+`</div>`}
+    return `<div class="month"><span>${title}</span><span class="mt">${meta}</span></div><div class="glass list">`+items(g)+`</div>`}).join("");
+}
+function items(g){return g.items.map(s=>{const d=parseD(s.date);
         const extra=[s.place,s.balls?`${s.balls} balles`:"",s.maxDist?`${s.club} ${s.maxDist} m max`:"",s.score?`score ${s.score}`:"",s.feel?`ressenti ${s.feel}/5`:""].filter(Boolean).join(" · ");
         const btns=confirmId===s.id?`<button class="ib danger" data-del="${s.id}">Supprimer</button><button class="ib" data-keep>Garder</button>`
           :`<button class="ib" data-edit="${s.id}">Modifier</button><button class="ib" data-ask="${s.id}" aria-label="Supprimer">✕</button>`;
         return `<div class="item"><div class="day num">${d.getDate()}<small>${d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")}</small></div>
           <div class="it-main"><div class="it-top"><span class="tag">${esc(typesOf(s).map(typeLabel).join(" + "))}</span><span class="pill ${s.mode}">${s.mode==="cours"?"Cours":"Solo"}</span></div>
           ${extra?`<div class="note">${esc(extra)}</div>`:""}${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>
-          <div class="it-side"><span class="min num">${fmtH(s.minutes)}</span><div class="it-btns">${btns}</div></div></div>`}).join("")+`</div>`}).join("");
-}
+          <div class="it-side"><span class="min num">${fmtH(s.minutes)}</span><div class="it-btns">${btns}</div></div></div>`}).join("")}
 $("list").addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.month){const k=t.dataset.month;openMonths.has(k)?openMonths.delete(k):openMonths.add(k);list(sortSess());return}
   if(t.dataset.edit){startEdit(sessions.find(s=>s.id===t.dataset.edit));return}
   if(t.dataset.ask){confirmId=t.dataset.ask;list(sortSess());return}
   if(t.hasAttribute("data-keep")){confirmId=null;list(sortSess());return}
