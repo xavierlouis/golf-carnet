@@ -19,7 +19,7 @@
 /* Layout: aerial fairway fixed behind; frosted glass panels float in one column; glass pill opens a glass entry sheet */
 :root{
   --fw-dark:#3F8A4E; --fw-light:#62AF66; --sand:#E9D9AE; --water:#7FB6D3; --bg:#4E9A58;
-  --glass:rgba(255,255,255,.42); --glass-strong:rgba(255,255,255,.62); --glass-edge:rgba(255,255,255,.75);
+  --glass:rgba(255,255,255,.54); --glass-strong:rgba(255,255,255,.62); --glass-edge:rgba(255,255,255,.75);
   --ink:#10291A; --ink-soft:rgba(16,41,26,.68); --hair:rgba(16,41,26,.13);
   --on-bg:#FFFFFF; --flag:#F2C14E; --solo:#10291A; --danger:#9E2A1C; --scrim:rgba(10,30,18,.28);
   --serif:"Instrument Serif",Georgia,"Times New Roman",serif;
@@ -28,12 +28,12 @@
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --fw-dark:#14301D; --fw-light:#1F4529; --sand:#5B5236; --water:#22465A; --bg:#18361F;
-  --glass:rgba(12,24,16,.48); --glass-strong:rgba(12,24,16,.7); --glass-edge:rgba(255,255,255,.18);
+  --glass:rgba(12,24,16,.58); --glass-strong:rgba(12,24,16,.7); --glass-edge:rgba(255,255,255,.18);
   --ink:#EEF4EC; --ink-soft:rgba(238,244,236,.66); --hair:rgba(255,255,255,.12);
   --on-bg:#EEF4EC; --flag:#F2C14E; --solo:#BFE3C4; --danger:#F08A78; --scrim:rgba(0,0,0,.45); color-scheme:dark}}
 :root[data-theme="dark"]{
   --fw-dark:#14301D; --fw-light:#1F4529; --sand:#5B5236; --water:#22465A; --bg:#18361F;
-  --glass:rgba(12,24,16,.48); --glass-strong:rgba(12,24,16,.7); --glass-edge:rgba(255,255,255,.18);
+  --glass:rgba(12,24,16,.58); --glass-strong:rgba(12,24,16,.7); --glass-edge:rgba(255,255,255,.18);
   --ink:#EEF4EC; --ink-soft:rgba(238,244,236,.66); --hair:rgba(255,255,255,.12);
   --on-bg:#EEF4EC; --flag:#F2C14E; --solo:#BFE3C4; --danger:#F08A78; --scrim:rgba(0,0,0,.45); color-scheme:dark}
 *{box-sizing:border-box}
@@ -78,13 +78,23 @@ h1{font-family:var(--serif);font-weight:400;font-size:42px;line-height:1;margin:
 .phead h2{font-family:var(--serif);font-weight:400;font-size:24px;margin:0}
 .legend{display:flex;gap:10px;font-size:12px;color:var(--ink-soft)}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}
-svg text{font-family:var(--mono);font-size:10px;fill:var(--ink-soft)}
+svg text{font-family:var(--mono);font-size:17px;fill:var(--ink-soft)}
+svg text.val{font-size:15px;fill:var(--ink)}
 
 .bt{display:grid;grid-template-columns:104px minmax(0,1fr) 62px;gap:10px;align-items:center;font-size:14px;padding:5px 2px}
 .track{height:12px;border-radius:6px;background:var(--hair);overflow:hidden}
 .bar{height:100%;display:flex;border-radius:6px;overflow:hidden}
 .bt .v{font-family:var(--mono);font-size:12px;text-align:right;color:var(--ink-soft)}
 
+.rec{display:grid;grid-template-columns:auto minmax(0,1fr) 92px;gap:12px;align-items:center;padding:9px 2px}
+.rec+.rec{border-top:1px solid var(--hair)}
+.rec .club{font-weight:600;white-space:nowrap;min-width:58px}
+.rec .best{font-family:var(--serif);font-size:28px;line-height:1}
+.rec .best small{font-family:var(--sans);font-size:13px;color:var(--ink-soft);margin-left:2px}
+.rec .meta{font-size:12px;color:var(--ink-soft);margin-top:3px}
+.rec .up{background:var(--flag);color:#3A2A05;border-radius:999px;padding:1px 7px;font-weight:600;font-size:11px;margin-right:4px}
+.rec svg{width:92px;height:34px;overflow:visible}
+.rec svg text{display:none}
 .month{display:flex;justify-content:space-between;align-items:end;gap:10px;width:100%;border:0;background:none;padding:14px 6px 6px;color:var(--on-bg);font-family:var(--serif);font-size:22px;text-align:left;text-shadow:0 1px 10px rgba(0,0,0,.25)}
 .month .mt{font-family:var(--mono);font-size:12px;white-space:nowrap}
 button.month{cursor:pointer}
@@ -106,9 +116,14 @@ button.month.closed .mt{color:var(--ink-soft)}
 .note{font-size:13px;color:var(--ink-soft);overflow-wrap:anywhere}
 .it-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .min{font-family:var(--mono);font-size:13px}
-.it-btns{display:flex;gap:4px}
 .ib{border:0;background:var(--hair);color:var(--ink);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:500;cursor:pointer}
 .ib.danger{background:var(--danger);color:#fff}
+.edit{border:0;background:var(--hair);color:var(--ink);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.edit svg{width:16px;height:16px}
+.delzone{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center}
+.delbtn{border:0;background:none;color:var(--danger);font:inherit;font-weight:600;font-size:14px;padding:8px 12px;cursor:pointer}
+.delzone .q{font-size:14px;color:var(--ink)}
+.delzone .ib{padding:9px 16px;font-size:14px}
 .empty{padding:22px 18px;font-size:14px;color:var(--ink)}
 .empty b{font-family:var(--serif);font-weight:400;font-size:24px;display:block;margin-bottom:4px}
 
@@ -186,12 +201,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 
   <div class="glass panel">
     <div class="phead"><h2>Par semaine</h2><div class="legend"><span><i style="background:var(--flag)"></i>Cours</span><span><i style="background:var(--solo)"></i>Solo</span></div></div>
-    <svg id="weeks" viewBox="0 0 600 190" width="100%" role="img" aria-label="Temps d'entraînement par semaine, 12 dernières semaines"></svg>
+    <svg id="weeks" viewBox="0 0 600 210" width="100%" role="img" aria-label="Temps d'entraînement par semaine, 12 dernières semaines"></svg>
   </div>
 
   <div class="glass panel">
     <div class="phead"><h2>Balles tapées</h2><span class="lbl" id="ballsWeekSub"></span></div>
-    <svg id="ballsWeeks" viewBox="0 0 600 190" width="100%" role="img" aria-label="Balles tapées par semaine, 12 dernières semaines"></svg>
+    <svg id="ballsWeeks" viewBox="0 0 600 210" width="100%" role="img" aria-label="Balles tapées par semaine, 12 dernières semaines"></svg>
+  </div>
+
+  <div class="glass panel">
+    <div class="phead"><h2>Records par club</h2><span class="lbl">distance max</span></div>
+    <div id="records"></div>
   </div>
 
   <div class="glass panel">
@@ -230,6 +250,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <label class="f"><span class="lbl">Notes</span><textarea id="fNote" placeholder="Contact plus net au fer 7. Putts de 2 m à revoir."></textarea></label>
   <div class="msg" id="msg" hidden></div>
   <button type="submit" class="save" id="save">Enregistrer la séance</button>
+  <div class="delzone" id="delZone" hidden>
+    <button type="button" class="delbtn" id="delAsk">Supprimer la séance</button>
+    <span class="q" id="delQ" hidden>Supprimer définitivement ?</span>
+    <button type="button" class="ib danger" id="delYes" hidden>Supprimer</button>
+    <button type="button" class="ib" id="delNo" hidden>Annuler</button>
+  </div>
 </form>
 
 <script>
@@ -245,7 +271,7 @@ const parseD=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 $("today").textContent=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
 
-let sessions=[],editing=null,confirmId=null;
+let sessions=[],editing=null;
 let state={types:["practice"],mode:"solo",feel:0};
 const curMonth=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`};
 const openMonths=new Set();
@@ -300,14 +326,18 @@ function resetForm(){
   $("fDate").value=todayISO();$("fMin").value=60;$("fNote").value="";$("fBalls").value="";$("fScore").value="";
   $("fClub").value=lastClub();$("fDist").value="";
   $("fPlace").value=lastPlace()||"Jamor";
-  $("formTitle").textContent="Nouvelle séance";$("save").textContent="Enregistrer la séance";paintForm();
+  $("formTitle").textContent="Nouvelle séance";$("save").textContent="Enregistrer la séance";delMode(null);paintForm();
 }
+function delMode(m){$("delZone").hidden=m===null;const ask=m==="ask";$("delAsk").hidden=ask;$("delQ").hidden=!ask;$("delYes").hidden=!ask;$("delNo").hidden=!ask}
+$("delAsk").onclick=()=>delMode("ask");
+$("delNo").onclick=()=>delMode("idle");
+$("delYes").onclick=async()=>{const id=editing;if(!id)return;try{await store.del(id);closeSheet()}catch(err){showMsg(errText(err))}};
 function startEdit(s){
   editing=s.id;state={types:typesOf(s).slice(),mode:s.mode,feel:s.feel||0};
   $("fDate").value=s.date;$("fPlace").value=s.place||"";$("fMin").value=s.minutes;$("fNote").value=s.note||"";
   $("fBalls").value=s.balls??"";$("fScore").value=s.score??"";
   $("fClub").value=s.club||"";$("fDist").value=s.maxDist??"";
-  $("formTitle").textContent="Modifier la séance";$("save").textContent="Enregistrer les modifications";paintForm();openSheet();
+  $("formTitle").textContent="Modifier la séance";$("save").textContent="Enregistrer les modifications";delMode("idle");paintForm();openSheet();
 }
 $("sheet").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -389,7 +419,7 @@ function render(){
   const now=new Date(),ym=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
   const mo=all.filter(s=>s.date.startsWith(ym)),moMin=mo.reduce((s,x)=>s+x.minutes,0);
   const cMin=mo.filter(s=>s.mode==="cours").reduce((s,x)=>s+x.minutes,0);
-  $("tMonth").textContent=fmtH(moMin);$("tMonthSub").textContent=mo.length?`dont ${fmtH(cMin)} en cours`:"aucune séance";
+  $("tMonth").textContent=fmtH(moMin);$("tMonthSub").textContent=mo.length?(cMin?`dont ${fmtH(cMin)} en cours`:"tout en solo"):"aucune séance";
   const nb=all.reduce((a,x)=>a+(+x.balls||0),0),nbMo=mo.reduce((a,x)=>a+(+x.balls||0),0),nf=new Intl.NumberFormat("fr-FR");
   $("tBalls").innerHTML=`${nf.format(nb)}<small>balle${nb>1?"s":""}</small>`;
   $("tBallsSub").textContent=nb?`${nf.format(nbMo)} ce mois`:"saisis-les sur tes séances de practice";
@@ -397,37 +427,54 @@ function render(){
   $("tFeelSub").textContent=f.length?`Ressenti moyen · ${avg.toFixed(1)}/5 sur ${f.length} séance${f.length>1?"s":""}`:"Ressenti moyen · note tes séances";
   $("tFeel").innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=Math.round(avg)?"on":""}"></i>`).join("");
   $("places").innerHTML=[...new Set(all.map(s=>s.place).filter(Boolean))].map(p=>`<option value="${esc(p)}">`).join("");
-  weeks(all);ballsWeeks(all);bytype(all);list(all);
+  weeks(all);ballsWeeks(all);records(all);bytype(all);list(all);
 }
 function weekStart(d){const x=new Date(d);x.setDate(x.getDate()-(x.getDay()+6)%7);x.setHours(0,0,0,0);return x}
 function weeks(all){
-  const N=12,W=600,H=190,L=30,R=6,T=10,B=26,start=weekStart(new Date()),bins=[];
+  const N=12,W=600,H=210,L=40,R=6,T=12,B=34,start=weekStart(new Date()),bins=[];
   for(let i=N-1;i>=0;i--){const s=new Date(start);s.setDate(s.getDate()-7*i);bins.push({s,c:0,o:0})}
   all.forEach(x=>{const ws=weekStart(parseD(x.date)).getTime(),b=bins.find(b=>b.s.getTime()===ws);if(b){x.mode==="cours"?b.c+=x.minutes:b.o+=x.minutes}});
   const max=Math.max(60,...bins.map(b=>b.c+b.o)),step=max<=180?1:max<=360?2:4,top=Math.ceil(max/60/step)*step;
   const y=m=>T+(H-T-B)*(1-m/(top*60)),bw=(W-L-R)/N;let g="";
-  for(let h=0;h<=top;h+=step){const yy=y(h*60);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/><text x="${L-6}" y="${yy+3}" text-anchor="end">${h}h</text>`}
+  for(let h=0;h<=top;h+=step){const yy=y(h*60);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/><text x="${L-8}" y="${yy+6}" text-anchor="end">${h}h</text>`}
   bins.forEach((b,i)=>{const x=L+i*bw+bw*.16,w=bw*.68,t=b.c+b.o;
     if(t)g+=`<rect x="${x}" y="${y(t)}" width="${w}" height="${y(0)-y(t)}" rx="7" fill="var(--solo)"/>`;
     if(b.c)g+=`<rect x="${x}" y="${y(t)}" width="${w}" height="${y(b.o)-y(t)}" rx="7" fill="var(--flag)"/>`;
     if(!t)g+=`<rect x="${x}" y="${y(0)-3}" width="${w}" height="3" rx="1.5" fill="var(--hair)"/>`;
-    if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${lab}</text>`}});
+    if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${lab}</text>`}});
   $("weeks").innerHTML=g;
 }
+function kfmt(n){return n>=1000?(Math.round(n/100)/10).toString().replace(".",",")+"k":String(n)}
 function ballsWeeks(all){
-  const N=12,W=600,H=190,L=40,R=6,T=18,B=26,start=weekStart(new Date()),bins=[];
+  const N=12,W=600,H=210,L=54,R=6,T=26,B=34,start=weekStart(new Date()),bins=[];
   for(let i=N-1;i>=0;i--){const s=new Date(start);s.setDate(s.getDate()-7*i);bins.push({s,n:0})}
   all.forEach(x=>{if(!x.balls)return;const ws=weekStart(parseD(x.date)).getTime(),b=bins.find(b=>b.s.getTime()===ws);if(b)b.n+=+x.balls});
   const max=Math.max(100,...bins.map(b=>b.n)),raw=max/4,mag=Math.pow(10,Math.floor(Math.log10(raw))),step=[1,2,2.5,5,10].map(k=>k*mag).find(v=>v>=raw),top=Math.ceil(max/step)*step;
   const y=v=>T+(H-T-B)*(1-v/top),bw=(W-L-R)/N,nf=new Intl.NumberFormat("fr-FR");let g="";
-  for(let v=0;v<=top;v+=step){const yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/><text x="${L-6}" y="${yy+3}" text-anchor="end">${nf.format(v)}</text>`}
+  for(let v=0;v<=top;v+=step){const yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--hair)"/><text x="${L-8}" y="${yy+6}" text-anchor="end">${kfmt(v)}</text>`}
   bins.forEach((b,i)=>{const x=L+i*bw+bw*.16,w=bw*.68;
-    if(b.n){g+=`<rect x="${x}" y="${y(b.n)}" width="${w}" height="${y(0)-y(b.n)}" rx="7" fill="var(--flag)"/><text x="${x+w/2}" y="${y(b.n)-5}" text-anchor="middle">${nf.format(b.n)}</text>`}
+    if(b.n){g+=`<rect x="${x}" y="${y(b.n)}" width="${w}" height="${y(0)-y(b.n)}" rx="7" fill="var(--flag)"/><text class="val" x="${x+w/2}" y="${y(b.n)-7}" text-anchor="middle">${kfmt(b.n)}</text>`}
     else g+=`<rect x="${x}" y="${y(0)-3}" width="${w}" height="3" rx="1.5" fill="var(--hair)"/>`;
-    if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${lab}</text>`}});
+    if(i%2===1||i===N-1){const lab=i===N-1?"auj.":`${b.s.getDate()}/${b.s.getMonth()+1}`;g+=`<text x="${x+w/2}" y="${H-6}" text-anchor="middle">${lab}</text>`}});
   $("ballsWeeks").innerHTML=g;
   const tot=bins.reduce((a,b)=>a+b.n,0),active=bins.filter(b=>b.n).length;
   $("ballsWeekSub").textContent=active?`par semaine · moy. ${nf.format(Math.round(tot/active))}`:"par semaine";
+}
+function records(all){
+  const order=CLUBS.flatMap(([,cs])=>cs),by={};
+  all.filter(x=>x.club&&x.maxDist).slice().sort((a,b)=>a.date.localeCompare(b.date)||(a.updatedAt||0)-(b.updatedAt||0))
+    .forEach(x=>(by[x.club]||(by[x.club]=[])).push({d:x.date,v:+x.maxDist}));
+  const clubs=Object.keys(by).sort((a,b)=>(order.indexOf(a)+99)%99-(order.indexOf(b)+99)%99);
+  if(!clubs.length){$("records").innerHTML=`<div class="sub" style="padding:4px 2px 8px">Renseigne le club et la distance max sur tes séances de practice : ton record par club et sa progression s'afficheront ici.</div>`;return}
+  const fd=d=>parseD(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}).replace(".","");
+  $("records").innerHTML=clubs.map(c=>{const pts=by[c];let best=pts[0],prev=null;
+    pts.forEach(p=>{if(p.v>best.v){prev=best;best=p}});
+    const meta=pts.length===1?`1re mesure · ${fd(best.d)}`:prev?`<span class="up">+${best.v-prev.v} m</span>le ${fd(best.d)}`:`le ${fd(best.d)} · ${pts.length} mesures`;
+    const W=92,H=34,lo=Math.min(...pts.map(p=>p.v)),hi=Math.max(...pts.map(p=>p.v)),span=hi-lo||1;
+    const xy=pts.map((p,i)=>[pts.length===1?W-4:4+i*(W-8)/(pts.length-1),H-4-(p.v-lo)/span*(H-8)]);
+    const line=xy.length>1?`<polyline points="${xy.map(q=>q.map(n=>n.toFixed(1)).join(",")).join(" ")}" fill="none" stroke="var(--solo)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`:"";
+    const last=xy[xy.length-1];
+    return `<div class="rec"><span class="club">${esc(c)}</span><div><div class="best num">${best.v}<small>m</small></div><div class="meta">${meta}</div></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution de la distance max au ${esc(c)}">${line}<circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.5" fill="var(--flag)" stroke="var(--solo)" stroke-width="1.5"/></svg></div>`}).join("");
 }
 function bytype(all){
   const by={};all.forEach(x=>{const ts=typesOf(x),m=x.minutes/ts.length;ts.forEach(t=>{(by[t]||(by[t]={c:0,o:0}))[x.mode==="cours"?"c":"o"]+=m})});
@@ -452,19 +499,14 @@ function list(all){
 }
 function items(g){return g.items.map(s=>{const d=parseD(s.date);
         const extra=[s.place,s.balls?`${s.balls} balles`:"",s.maxDist?`${s.club} ${s.maxDist} m max`:"",s.score?`score ${s.score}`:"",s.feel?`ressenti ${s.feel}/5`:""].filter(Boolean).join(" · ");
-        const btns=confirmId===s.id?`<button class="ib danger" data-del="${s.id}">Supprimer</button><button class="ib" data-keep>Garder</button>`
-          :`<button class="ib" data-edit="${s.id}">Modifier</button><button class="ib" data-ask="${s.id}" aria-label="Supprimer">✕</button>`;
         return `<div class="item"><div class="day num">${d.getDate()}<small>${d.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".","")}</small></div>
           <div class="it-main"><div class="it-top"><span class="tag">${esc(typesOf(s).map(typeLabel).join(" + "))}</span><span class="pill ${s.mode}">${s.mode==="cours"?"Cours":"Solo"}</span></div>
           ${extra?`<div class="note">${esc(extra)}</div>`:""}${s.note?`<div class="note">${esc(s.note)}</div>`:""}</div>
-          <div class="it-side"><span class="min num">${fmtH(s.minutes)}</span><div class="it-btns">${btns}</div></div></div>`}).join("")}
+          <div class="it-side"><span class="min num">${fmtH(s.minutes)}</span><button class="edit" data-edit="${s.id}" aria-label="Modifier la séance du ${d.getDate()}"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`}).join("")}
 $("list").addEventListener("click",async e=>{
   const t=e.target.closest("button");if(!t)return;
   if(t.dataset.month){const k=t.dataset.month;openMonths.has(k)?openMonths.delete(k):openMonths.add(k);list(sortSess());return}
   if(t.dataset.edit){startEdit(sessions.find(s=>s.id===t.dataset.edit));return}
-  if(t.dataset.ask){confirmId=t.dataset.ask;list(sortSess());return}
-  if(t.hasAttribute("data-keep")){confirmId=null;list(sortSess());return}
-  if(t.dataset.del){const id=t.dataset.del;confirmId=null;try{await store.del(id)}catch(err){list(sortSess())}}
 });
 </script>
 </body>
